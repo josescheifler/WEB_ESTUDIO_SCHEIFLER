@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Material de la clase pública (no es parte de la web):
+    "concurso-jtp-uner/**",
   ]),
 ]);
 
