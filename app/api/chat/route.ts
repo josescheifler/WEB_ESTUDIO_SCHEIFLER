@@ -3,7 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { SITE, whatsappLink } from "@/lib/site";
 
-// La clave va SOLO en la variable de entorno ANTHROPIC_API_KEY (Netlify → Environment variables).
+// La clave va SOLO en la variable de entorno ANTHROPIC_API_KEY (Vercel → Settings → Environment Variables).
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
 // Haiku: rápido y económico, ideal para un chat de web. Se puede cambiar sin tocar código

@@ -1,6 +1,6 @@
 # Estudio Scheifler & Asoc. — sitio web
 
-Next.js 16 (App Router) + Tailwind CSS 3 + Prisma (PostgreSQL). Desplegado en Netlify.
+Next.js 16 (App Router) + Tailwind CSS 3 + Prisma (PostgreSQL). Desplegado en Vercel.
 
 ## Variables de entorno
 
@@ -10,6 +10,17 @@ Next.js 16 (App Router) + Tailwind CSS 3 + Prisma (PostgreSQL). Desplegado en Ne
 | `ADMIN_PASSWORD`    | Clave del panel `/admin`. Usar una larga (16+ caracteres).                |
 | `ANTHROPIC_API_KEY` | Clave del chat IAn.                                                       |
 | `ANTHROPIC_MODEL`   | Opcional. Modelo del chat (por defecto `claude-haiku-5-5`).               |
+
+## Deploy en Vercel
+
+1. En [vercel.com](https://vercel.com) → **Add New… → Project** → importar el repo `josescheifler/WEB_ESTUDIO_SCHEIFLER`.
+2. Vercel detecta Next.js solo. No tocar los comandos: el `build` ya corre `prisma generate`.
+3. En **Settings → Environment Variables** cargar las variables de la tabla de arriba (las mismas que había en Netlify), para *Production* y *Preview*.
+4. **Deploy.** Cada push a `main` publica; cada rama/PR genera un link de vista previa.
+5. **Dominio:** en **Settings → Domains** agregar `estudioscheifler.com.ar` y `www.estudioscheifler.com.ar`, y cambiar los DNS donde esté registrado el dominio según lo que indique Vercel (registro `A` a `76.76.21.21` para el raíz y `CNAME` a `cname.vercel-dns.com` para `www`, o los valores que muestre el panel).
+6. Cuando el sitio ande en Vercel, borrar el sitio de Netlify para que no queden dos publicados.
+
+> La base de datos PostgreSQL no cambia: se usa la misma `DATABASE_URL`. Si el proveedor da una URL con *pooling* (por ejemplo, la de puerto 6543 en Supabase o la `-pooler` en Neon), conviene usar esa en serverless.
 
 ## Desarrollo
 

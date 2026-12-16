@@ -2,16 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Esto arregla el error 400 en Netlify (imágenes locales)
-    unoptimized: true,
-    
-    // Esto mantiene el permiso para las fotos de Diario Junio
+    // En Vercel la optimización de imágenes funciona de serie (WebP/AVIF, tamaños por dispositivo).
+    // Se mantiene el permiso para las fotos de Diario Junio.
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'www.diariojunio.com.ar',
-        port: '',
-        pathname: '/**',
+        protocol: "https",
+        hostname: "www.diariojunio.com.ar",
+        port: "",
+        pathname: "/**",
       },
     ],
   },
