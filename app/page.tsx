@@ -447,7 +447,7 @@ export default function Home() {
                 Preguntas <span className="italic">frecuentes</span>
               </h2>
               <p className="mt-6 max-w-sm leading-relaxed text-navy-900/60">
-                ¿No encuentra su respuesta? Pregúntele a IAn, nuestro asistente, o escríbanos directamente.
+                ¿No encuentra su respuesta? Escríbanos directamente.
               </p>
             </div>
           </Reveal>

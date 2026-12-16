@@ -29,7 +29,8 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
 
 export function clientIp(headers: Headers) {
   return (
-    headers.get("x-nf-client-connection-ip") ||
+    // Vercel pone la IP real del visitante en estos encabezados.
+    headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
     headers.get("x-real-ip") ||
     headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "anon"
