@@ -19,7 +19,7 @@ const config = {
         gold: {
           DEFAULT: "#be9f53",
           light: "#d9c48f",
-          dark: "#9c8038",
+          dark: "#806829" // oscurecido para que el texto chico pase 4.5:1 sobre crema y blanco,
         },
         field: "#2f5d33", // verde del isotipo
         paper: "#f7f4ee", // blanco cálido de fondo

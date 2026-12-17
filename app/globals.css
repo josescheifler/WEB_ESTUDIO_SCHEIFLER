@@ -15,6 +15,18 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Títulos con cortes parejos y párrafos sin viudas */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li,
+  blockquote {
+    text-wrap: pretty;
+  }
+
   ::selection {
     @apply bg-gold/40 text-navy-950;
   }
@@ -95,10 +107,10 @@
   }
 
   .field-input {
-    @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 pb-3 pt-2 text-base text-navy-900 transition-colors placeholder:text-navy-900/30 focus:border-gold focus:outline-none focus:ring-0;
+    @apply w-full border-0 border-b border-navy-900/20 bg-transparent px-0 pb-3 pt-2 text-base text-navy-900 transition-colors placeholder:text-navy-900/45 focus:border-gold-dark focus:shadow-[0_1px_0_0_theme(colors.gold.dark)] focus:outline-none focus:ring-0;
   }
   .field-label {
-    @apply block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-navy-900/50;
+    @apply block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-navy-900/70;
   }
 }
 

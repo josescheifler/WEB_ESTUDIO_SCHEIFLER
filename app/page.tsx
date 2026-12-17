@@ -411,7 +411,7 @@ export default function Home() {
                 </blockquote>
                 <figcaption className="mt-8 flex items-center justify-between border-t border-white/15 pt-6">
                   <span className="font-serif text-2xl italic text-gold">J. A. Scheifler</span>
-                  <span className="text-[0.65rem] font-semibold uppercase tracking-eyebrow text-white/50">
+                  <span className="text-[0.65rem] font-semibold uppercase tracking-eyebrow text-white/60">
                     Mat. N° 16007 CPCEER
                   </span>
                 </figcaption>
@@ -452,7 +452,7 @@ export default function Home() {
                 </a>
               </Magnetic>
             </div>
-            <p className="mt-8 text-xs text-white/40">Sincronizado con Google Calendar</p>
+            <p className="mt-8 text-xs text-white/60">Sincronizado con Google Calendar</p>
           </Reveal>
         </div>
       </section>
@@ -525,15 +525,15 @@ export default function Home() {
                     className="group flex items-center justify-between gap-4 py-5"
                   >
                     <span>
-                      <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-navy-900/45">{c.k}</span>
-                      <span className="mt-1 block break-all text-navy-900 transition-colors group-hover:text-gold-dark">{c.v}</span>
+                      <span className="block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-navy-900/70">{c.k}</span>
+                      <span className="mt-1 block break-all tabular-nums text-navy-900 transition-colors group-hover:text-gold-dark">{c.v}</span>
                     </span>
                     <Arrow className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" />
                   </a>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm text-navy-900/45">{SITE.location}</p>
+            <p className="mt-6 text-sm text-navy-900/70">{SITE.location}</p>
           </Reveal>
 
           <Reveal delay={150} className="lg:col-span-6 lg:col-start-7">

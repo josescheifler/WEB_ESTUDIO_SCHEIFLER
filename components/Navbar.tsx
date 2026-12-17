@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
@@ -19,6 +19,7 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Páginas que arrancan con una portada oscura: el menú va transparente arriba de todo.
   const darkTop = pathname === "/" || /^\/prensa\/[^/]+$/.test(pathname);
@@ -42,10 +43,25 @@ export default function Navbar() {
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    // Con el menú abierto, lo de atrás queda inerte: el tabulador no se escapa a la página.
+    const behind = [
+      document.getElementById("saltar"),
+      document.getElementById("contenido"),
+      document.querySelector("body > footer"),
+    ];
+    const toggle = toggleRef.current;
+    behind.forEach((el) => el?.toggleAttribute("inert", open));
     if (!open) return;
+    // El foco entra al menú (después de que se haga visible) y vuelve al botón al cerrar.
+    const t = window.setTimeout(() => document.querySelector<HTMLElement>("#menu-movil a")?.focus(), 60);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => el?.removeAttribute("inert"));
+      toggle?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const isActive = (href: string) => href === "/prensa" && pathname.startsWith("/prensa");
@@ -94,6 +110,7 @@ export default function Navbar() {
             </Link>
 
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}

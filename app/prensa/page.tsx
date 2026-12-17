@@ -47,7 +47,7 @@ export default async function PrensaPage() {
           <section className="border-t border-navy-900/15 pt-16">
             <div className="mb-14 flex items-baseline justify-between gap-6">
               <h2 className="font-serif text-3xl font-light text-navy-900 sm:text-4xl">Ediciones anteriores</h2>
-              <span className="text-xs font-medium uppercase tracking-[0.16em] text-navy-900/45">
+              <span className="text-xs font-medium uppercase tracking-[0.16em] text-navy-900/70">
                 {rest.length} {rest.length === 1 ? "nota" : "notas"}
               </span>
             </div>

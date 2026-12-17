@@ -56,7 +56,7 @@ export default function ContactForm() {
         <input id="cf-email" type="email" name="email" required autoComplete="email" className="field-input" placeholder="nombre@empresa.com" />
       </div>
       <div>
-        <label htmlFor="cf-tel" className="field-label">WhatsApp <span className="normal-case tracking-normal opacity-60">(opcional)</span></label>
+        <label htmlFor="cf-tel" className="field-label">WhatsApp <span className="normal-case tracking-normal">(opcional)</span></label>
         <input id="cf-tel" type="tel" name="telefono" autoComplete="tel" className="field-input" placeholder="+54 9 …" />
       </div>
       <div className="sm:col-span-2">
@@ -92,7 +92,7 @@ export default function ContactForm() {
             </svg>
           )}
         </button>
-        <p className="text-xs text-navy-900/45">Sus datos se usan solo para responder su consulta.</p>
+        <p className="text-xs text-navy-900/70">Sus datos se usan solo para responder su consulta.</p>
       </div>
 
       {status === "error" && (
