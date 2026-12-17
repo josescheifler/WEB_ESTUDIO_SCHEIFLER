@@ -43,5 +43,6 @@ npx prisma migrate resolve --applied 0_init
 - `app/page.tsx` — inicio
 - `app/prensa` — sala de prensa y notas (`/prensa/[id]`)
 - `app/admin` — editor de notas (protegido con `ADMIN_PASSWORD`, con límite de intentos)
+- `app/clase-publica` — ruta oculta (sin enlaces, `noindex`) para la clase pública del concurso JTP: registro de asistencia por QR (`/clase-publica/registro`) y presentador de diapositivas con vista del orador. El panel usa la misma `ADMIN_PASSWORD` que `/admin`. Necesita la migración `1_asistentes` (`npx prisma migrate deploy`).
 - `lib/site.ts` — datos de contacto (WhatsApp, email, agenda) en un solo lugar
 - `tailwind.config.mjs` — paleta de marca, tipografías y animaciones

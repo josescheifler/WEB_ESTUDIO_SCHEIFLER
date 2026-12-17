@@ -19,3 +19,15 @@ model Post {
   externalUrl String?
   createdAt   DateTime @default(now())
 }
+
+// Asistentes a la clase pública del concurso (ruta oculta /clase-publica).
+model Asistente {
+  id        Int      @id @default(autoincrement())
+  clase     String   @default("concurso-jtp-2026")
+  nombre    String
+  rol       String?
+  origen    String   @default("qr") // "qr" (se anotó solo) o "manual" (lo cargó el docente)
+  createdAt DateTime @default(now())
+
+  @@index([clase, createdAt])
+}
