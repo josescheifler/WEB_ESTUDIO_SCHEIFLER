@@ -40,10 +40,10 @@ export default function PostCard({ post, variant = "default" }: Props) {
       </div>
 
       <div className={`flex flex-1 flex-col ${featured ? "pt-8 lg:col-span-5 lg:justify-center lg:pt-0" : "pt-6"}`}>
-        <div className="flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-navy-900/50">
+        <div className="flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-navy-900/70">
           <span className="text-gold-dark">{post.source || "Estudio Scheifler"}</span>
           <span className="h-px w-4 bg-navy-900/20" />
-          <time dateTime={post.createdAt.toISOString()}>{formatDate(post.createdAt, "short")}</time>
+          <time className="tabular-nums" dateTime={post.createdAt.toISOString()}>{formatDate(post.createdAt, "short")}</time>
         </div>
 
         <h3

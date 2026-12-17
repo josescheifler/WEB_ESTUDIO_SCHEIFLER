@@ -24,7 +24,7 @@ export default function Logo({ tone = "dark", compact = false }: { tone?: "dark"
         {!compact && (
           <span
             className={`mt-1.5 hidden text-[0.56rem] font-semibold uppercase tracking-[0.24em] sm:block ${
-              light ? "text-white/55" : "text-navy-900/50"
+              light ? "text-white/55" : "text-navy-900/70"
             }`}
           >
             Estudio · Negocios internacionales

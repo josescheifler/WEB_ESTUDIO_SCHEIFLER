@@ -55,16 +55,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="es-AR" className={`${sans.variable} ${serif.variable}`}>
       <body className="font-sans">
         <a
+          id="saltar"
           href="#contenido"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-navy-950"
         >
           Saltar al contenido
         </a>
+        <div className="scroll-progress" aria-hidden />
         <Navbar />
         <div id="contenido">{children}</div>
         <Footer />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important;filter:none!important}.reveal-clip-layer{clip-path:none!important}.mask-inner,.draw-line,.reveal-zoom{transform:none!important}`}</style>
         </noscript>
       </body>
     </html>

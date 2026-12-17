@@ -16,7 +16,7 @@ export default function Footer() {
             <p className="mt-8 max-w-md font-serif text-2xl font-light leading-snug text-white/85 sm:text-3xl">
               Cuentas claras. <span className="italic text-gold">Negocios seguros.</span>
             </p>
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/50">
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/60">
               Desarrollo comercial, negocios internacionales y gestión pública. Profesional matriculado en el CPCEER.
             </p>
           </div>
@@ -26,7 +26,7 @@ export default function Footer() {
             <ul className="mt-6 space-y-3 text-sm text-white/70">
               <li>
                 <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-white">
-                  WhatsApp {SITE.whatsappDisplay}
+                  WhatsApp <span className="tabular-nums">{SITE.whatsappDisplay}</span>
                 </a>
               </li>
               <li>
@@ -39,7 +39,7 @@ export default function Footer() {
                   Agendar videollamada
                 </a>
               </li>
-              <li className="text-white/45">{SITE.location}</li>
+              <li className="text-white/60">{SITE.location}</li>
             </ul>
             {SOCIALS.some((s) => s.url) && (
               <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/70">
@@ -72,12 +72,12 @@ export default function Footer() {
 
         <div
           aria-hidden
-          className="pointer-events-none mt-20 select-none whitespace-nowrap font-serif text-[clamp(3.5rem,13vw,12rem)] font-light leading-none tracking-[-0.04em] text-white/[0.05]"
+          className="wordmark-rise pointer-events-none mt-20 select-none whitespace-nowrap font-serif text-[clamp(3.5rem,13vw,12rem)] font-light leading-none tracking-[-0.04em] text-white/[0.05]"
         >
           Scheifler &amp; Asoc.
         </div>
 
-        <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-white/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-8 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             {SITE.professional} · {SITE.title} · {SITE.matricula} · {SITE.location}
           </p>

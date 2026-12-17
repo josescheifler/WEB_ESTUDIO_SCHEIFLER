@@ -7,10 +7,12 @@ type RevealProps = {
   as?: ElementType;
   delay?: number;
   className?: string;
+  /** "up": sube y entra en foco (por defecto). "clip": se descubre de abajo hacia arriba (fotos). */
+  variant?: "up" | "clip";
 };
 
 /** Hace aparecer suavemente el contenido cuando entra en pantalla. */
-export default function Reveal({ children, as: Tag = "div", delay = 0, className = "" }: RevealProps) {
+export default function Reveal({ children, as: Tag = "div", delay = 0, className = "", variant = "up" }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -36,10 +38,11 @@ export default function Reveal({ children, as: Tag = "div", delay = 0, className
   return (
     <Tag
       ref={ref}
-      className={`reveal ${className}`}
+      className={`reveal ${variant === "clip" ? "reveal-clip" : ""} ${className}`}
       style={delay ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}
     >
-      {children}
+      {/* El recorte va en una capa interna: si se recortara el elemento observado, nunca "entraría" en pantalla */}
+      {variant === "clip" ? <div className="reveal-clip-layer absolute inset-0">{children}</div> : children}
     </Tag>
   );
 }

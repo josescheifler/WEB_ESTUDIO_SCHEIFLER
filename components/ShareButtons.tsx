@@ -34,7 +34,7 @@ export default function ShareButtons({ title }: { title: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="mr-2 text-[0.68rem] font-semibold uppercase tracking-eyebrow text-navy-900/45">Compartir</span>
+      <span className="mr-2 text-[0.68rem] font-semibold uppercase tracking-eyebrow text-navy-900/70">Compartir</span>
       <button type="button" onClick={shareWhatsApp} className={btn}>WhatsApp</button>
       <button type="button" onClick={shareLinkedIn} className={btn}>LinkedIn</button>
       <button type="button" onClick={copy} className={btn} aria-live="polite">

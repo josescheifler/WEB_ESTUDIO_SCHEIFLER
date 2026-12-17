@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Logo from "./Logo";
@@ -17,14 +17,25 @@ const LINKS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Páginas que arrancan con una portada oscura: el menú va transparente arriba de todo.
   const darkTop = pathname === "/" || /^\/prensa\/[^/]+$/.test(pathname);
   const solid = (scrolled || !darkTop) && !open;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Al bajar leyendo, el menú se corre para dejar ver; al subir apenas un poco, vuelve.
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 240);
+        last = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -32,10 +43,25 @@ export default function Navbar() {
 
   useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
+    // Con el menú abierto, lo de atrás queda inerte: el tabulador no se escapa a la página.
+    const behind = [
+      document.getElementById("saltar"),
+      document.getElementById("contenido"),
+      document.querySelector("body > footer"),
+    ];
+    const toggle = toggleRef.current;
+    behind.forEach((el) => el?.toggleAttribute("inert", open));
     if (!open) return;
+    // El foco entra al menú (después de que se haga visible) y vuelve al botón al cerrar.
+    const t = window.setTimeout(() => document.querySelector<HTMLElement>("#menu-movil a")?.focus(), 60);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      behind.forEach((el) => el?.removeAttribute("inert"));
+      toggle?.focus({ preventScroll: true });
+    };
   }, [open]);
 
   const isActive = (href: string) => href === "/prensa" && pathname.startsWith("/prensa");
@@ -43,7 +69,9 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 animate-nav-in transition-[background-color,border-color,padding,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] focus-within:translate-y-0 ${
+          hidden && !open ? "-translate-y-full" : "translate-y-0"
+        } ${
           solid
             ? "border-b border-navy-900/[0.06] bg-paper/85 py-3 backdrop-blur-xl backdrop-saturate-150"
             : "border-b border-transparent bg-transparent py-5"
@@ -72,7 +100,7 @@ export default function Navbar() {
           <div className="flex items-center gap-3">
             <Link
               href="/#contacto"
-              className={`hidden rounded-full px-5 py-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em] transition-all duration-300 sm:inline-flex ${
+              className={`hidden rounded-full px-5 py-2.5 text-[0.72rem] font-semibold uppercase tracking-[0.14em] transition-[background-color,color,transform] duration-200 ease-out active:scale-[0.96] sm:inline-flex ${
                 solid
                   ? "bg-navy-900 text-white hover:bg-gold hover:text-navy-950"
                   : "bg-white text-navy-900 hover:bg-gold"
@@ -82,6 +110,7 @@ export default function Navbar() {
             </Link>
 
             <button
+              ref={toggleRef}
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
@@ -111,8 +140,10 @@ export default function Navbar() {
       {/* Menú móvil a pantalla completa */}
       <div
         id="menu-movil"
-        className={`fixed inset-0 z-40 flex flex-col bg-navy-950 transition-all duration-500 lg:hidden ${
-          open ? "visible opacity-100" : "invisible opacity-0"
+        className={`fixed inset-0 z-40 flex flex-col bg-navy-950 transition-[visibility,clip-path] duration-[650ms] ease-[cubic-bezier(0.2,0,0,1)] lg:hidden ${
+          open
+            ? "visible [clip-path:circle(150%_at_calc(100%-2.5rem)_2.5rem)]"
+            : "invisible [clip-path:circle(0%_at_calc(100%-2.5rem)_2.5rem)]"
         }`}
       >
         <div className="meridians pointer-events-none absolute inset-0" />
@@ -121,7 +152,7 @@ export default function Navbar() {
             {[{ href: "/", label: "Inicio" }, ...LINKS, { href: "/#contacto", label: "Contacto" }].map((l, i) => (
               <li
                 key={l.href}
-                className={`transition-all duration-500 ${open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                className={`transition-[opacity,transform] duration-500 ease-out ${open ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
                 style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}
               >
                 <Link
