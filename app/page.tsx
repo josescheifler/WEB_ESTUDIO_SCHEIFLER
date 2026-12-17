@@ -3,6 +3,9 @@ import Link from "next/link";
 import NewsSection from "@/components/NewsSection";
 import ContactForm from "@/components/ContactForm";
 import Reveal from "@/components/Reveal";
+import Lines from "@/components/Lines";
+import Magnetic from "@/components/Magnetic";
+import PointerGlow from "@/components/PointerGlow";
 import { SITE, whatsappLink } from "@/lib/site";
 
 // Las notas se refrescan solas cada 5 minutos (y al instante al publicar desde /admin).
@@ -146,7 +149,7 @@ export default function Home() {
     <main>
       {/* ───────────────────────── HERO ───────────────────────── */}
       <section id="inicio" className="grain relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-navy-950 text-white">
-        <div className="absolute inset-0 -z-10">
+        <div className="hero-parallax absolute inset-0 -z-10">
           <Image
             src="/hero.jpg"
             alt=""
@@ -160,35 +163,43 @@ export default function Home() {
           <div className="meridians absolute inset-0" />
         </div>
 
-        <div className="container-site flex flex-1 flex-col justify-center pb-16 pt-36 sm:pt-40">
-          <p className="eyebrow animate-fade-up text-gold [animation-delay:100ms]">
+        {/* Secuencia de entrada: rótulo → título línea por línea → bajada → botones → puertas */}
+        <div className="hero-exit container-site flex flex-1 flex-col justify-center pb-16 pt-36 sm:pt-40">
+          <p className="eyebrow animate-blur-up text-gold [animation-delay:150ms]">
             Consultoría estratégica · Entre Ríos → el mundo
           </p>
 
-          <h1 className="mt-8 max-w-5xl animate-fade-up font-serif text-display-xl font-light [animation-delay:200ms]">
-            Potenciamos capitales
-            <br />
-            <span className="italic text-gold">públicos y privados.</span>
+          <h1 className="mt-8 max-w-5xl font-serif text-display-xl font-light">
+            <span className="mask-line">
+              <span className="block animate-line-up [animation-delay:300ms]">Potenciamos capitales</span>
+            </span>
+            <span className="mask-line">
+              <span className="block animate-line-up italic text-gold [animation-delay:420ms]">públicos y privados.</span>
+            </span>
           </h1>
 
-          <p className="mt-8 max-w-xl animate-fade-up text-lg leading-relaxed text-white/70 [animation-delay:350ms] sm:text-xl">
+          <p className="mt-8 max-w-xl animate-blur-up text-lg leading-relaxed text-white/70 [animation-delay:700ms] sm:text-xl">
             Gerenciamiento externo, ingeniería de costos y desarrollo de negocios internacionales para empresas y
             gobiernos que quieren crecer con números claros.
           </p>
 
-          <div className="mt-12 flex animate-fade-up flex-col gap-4 [animation-delay:500ms] sm:flex-row">
-            <a href={SITE.calendar} target="_blank" rel="noopener noreferrer" className="btn-gold">
-              Agendar diagnóstico
-              <Arrow />
-            </a>
-            <Link href="#empresas" className="btn-ghost-light">
-              Conocer servicios
-            </Link>
+          <div className="mt-12 flex animate-blur-up flex-col gap-4 [animation-delay:850ms] sm:flex-row">
+            <Magnetic>
+              <a href={SITE.calendar} target="_blank" rel="noopener noreferrer" className="btn-gold w-full sm:w-auto">
+                Agendar diagnóstico
+                <Arrow />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <Link href="#empresas" className="btn-ghost-light w-full sm:w-auto">
+                Conocer servicios
+              </Link>
+            </Magnetic>
           </div>
         </div>
 
         {/* Dos puertas de entrada */}
-        <div className="container-site relative grid animate-fade-up gap-px pb-10 [animation-delay:700ms] sm:grid-cols-2 sm:pb-14">
+        <div className="container-site relative grid animate-blur-up gap-px pb-10 [animation-delay:1000ms] sm:grid-cols-2 sm:pb-14">
           {[
             { href: "#empresas", k: "Sector privado", t: "PyMEs, exportadores e importadores" },
             { href: "#gobierno", k: "Sector público", t: "Municipios y organismos de gobierno" },
@@ -196,13 +207,14 @@ export default function Home() {
             <Link
               key={d.href}
               href={d.href}
-              className="group flex items-center justify-between gap-6 border-t border-white/15 py-6 transition-colors hover:border-gold sm:pr-10"
+              className="group relative flex items-center justify-between gap-6 border-t border-white/15 py-6 sm:pr-10"
             >
+              <span aria-hidden className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-gold transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
               <span>
                 <span className="block text-[0.68rem] font-semibold uppercase tracking-eyebrow text-gold">{d.k}</span>
                 <span className="mt-2 block font-serif text-xl text-white/90 sm:text-2xl">{d.t}</span>
               </span>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 transition-all duration-300 group-hover:border-gold group-hover:bg-gold group-hover:text-navy-950">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 transition-[background-color,border-color,color,transform] duration-300 ease-out group-hover:-rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-navy-950">
                 <Arrow />
               </span>
             </Link>
@@ -211,7 +223,7 @@ export default function Home() {
       </section>
 
       {/* ───────────────────────── MARQUEE ───────────────────────── */}
-      <div className="relative overflow-hidden border-y border-navy-900/10 bg-paper py-5" aria-hidden>
+      <div className="marquee relative overflow-hidden border-y border-navy-900/10 bg-paper py-5 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]" aria-hidden>
         <div className="flex w-max animate-marquee">
           {[...MARQUEE, ...MARQUEE].map((w, i) => (
             <span key={i} className="flex items-center whitespace-nowrap font-serif text-xl italic text-navy-900/70 sm:text-2xl">
@@ -231,9 +243,7 @@ export default function Home() {
             </Reveal>
             <Reveal className="lg:col-span-8" delay={100}>
               <h2 className="font-serif text-display-lg font-light text-navy-900">
-                No vendemos trámites.
-                <br />
-                <span className="italic text-gold-dark">Gestionamos rentabilidad.</span>
+                <Lines lines={["No vendemos trámites.", <span key="b" className="italic text-gold-dark">Gestionamos rentabilidad.</span>]} />
               </h2>
               <p className="mt-8 max-w-xl text-lg leading-relaxed text-navy-900/65">
                 Ingeniería de costos y seguridad normativa para su empresa. Cada decisión comercial, respaldada por
@@ -245,22 +255,23 @@ export default function Home() {
           <div className="mt-20 grid gap-5 md:grid-cols-3">
             {SERVICES.map((s, i) => (
               <Reveal key={s.n} delay={i * 120}>
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-navy-900/[0.08] bg-white p-8 transition-all duration-500 hover:-translate-y-1 hover:border-navy-900/0 hover:shadow-lift sm:p-10">
-                  <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gold transition-transform duration-700 group-hover:scale-x-100" />
-                  <div className="flex items-start justify-between">
-                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-gold transition-colors duration-500 group-hover:bg-gold group-hover:text-navy-950">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-navy-900/[0.08] bg-white p-8 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-navy-900/0 hover:shadow-lift sm:p-10">
+                  <PointerGlow />
+                  <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gold transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
+                  <div className="relative flex items-start justify-between">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-900 text-gold transition-[background-color,color,transform] duration-300 ease-out group-hover:-rotate-6 group-hover:scale-105 group-hover:bg-gold group-hover:text-navy-950">
                       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={s.icon} />
                       </svg>
                     </span>
-                    <span className="font-serif text-5xl font-light text-navy-900/10">{s.n}</span>
+                    <span className="font-serif text-5xl font-light text-navy-900/10 transition-colors duration-300 group-hover:text-gold/40">{s.n}</span>
                   </div>
-                  <h3 className="mt-10 font-serif text-3xl text-navy-900">{s.title}</h3>
-                  <p className="mt-3 leading-relaxed text-navy-900/60">{s.lead}</p>
-                  <ul className="mt-8 space-y-3 border-t border-navy-900/[0.08] pt-6 text-[0.95rem] text-navy-900/80">
+                  <h3 className="relative mt-10 font-serif text-3xl text-navy-900">{s.title}</h3>
+                  <p className="relative mt-3 leading-relaxed text-navy-900/60">{s.lead}</p>
+                  <ul className="relative mt-8 space-y-3 border-t border-navy-900/[0.08] pt-6 text-[0.95rem] text-navy-900/80">
                     {s.items.map((it) => (
                       <li key={it} className="flex items-center gap-3">
-                        <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-gold transition-transform duration-300 ease-out group-hover:scale-150" />
                         {it}
                       </li>
                     ))}
@@ -281,27 +292,30 @@ export default function Home() {
           <Reveal className="lg:col-span-5">
             <span className="eyebrow text-gold">Sector público</span>
             <h2 className="mt-8 font-serif text-display-lg font-light">
-              De la administración
-              <br />
-              <span className="italic text-gold">a la producción.</span>
+              <Lines lines={["De la administración", <span key="b" className="italic text-gold">a la producción.</span>]} />
             </h2>
             <p className="mt-8 max-w-md text-lg leading-relaxed text-white/65">
               Transformamos municipios dependientes en motores de desarrollo económico real. Gestión política con
               mentalidad de eficiencia privada.
             </p>
-            <Link href="#contacto" className="btn-gold mt-12">
-              Solicitar diagnóstico
-              <Arrow />
-            </Link>
+            <div className="mt-12">
+              <Magnetic>
+                <Link href="#contacto" className="btn-gold">
+                  Solicitar diagnóstico
+                  <Arrow />
+                </Link>
+              </Magnetic>
+            </div>
           </Reveal>
 
           <div className="lg:col-span-6 lg:col-start-7">
             {GOV.map((g, i) => (
               <Reveal key={g.title} delay={i * 120}>
-                <div className="group grid grid-cols-[auto_1fr] gap-6 border-t border-white/15 py-9 transition-colors last:border-b hover:border-gold sm:gap-10">
+                <div className={`group relative grid grid-cols-[auto_1fr] gap-6 border-t border-white/15 py-9 sm:gap-10 ${i === GOV.length - 1 ? "border-b" : ""}`}>
+                  <span aria-hidden className="absolute inset-x-0 -top-px h-px origin-left scale-x-0 bg-gold transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100" />
                   <span className="pt-1 font-serif text-sm italic text-gold">0{i + 1}</span>
-                  <div>
-                    <h3 className="font-serif text-2xl transition-colors group-hover:text-gold sm:text-3xl">{g.title}</h3>
+                  <div className="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2">
+                    <h3 className="font-serif text-2xl transition-colors duration-300 group-hover:text-gold sm:text-3xl">{g.title}</h3>
                     <p className="mt-3 max-w-md leading-relaxed text-white/60">{g.text}</p>
                   </div>
                 </div>
@@ -317,18 +331,18 @@ export default function Home() {
           <Reveal className="max-w-2xl">
             <span className="eyebrow text-gold-dark">Cómo trabajamos</span>
             <h2 className="mt-6 font-serif text-display-md font-light text-navy-900">
-              Tres pasos. <span className="italic">Cero improvisación.</span>
+              <Lines lines={[<>Tres pasos. <span className="italic">Cero improvisación.</span></>]} />
             </h2>
           </Reveal>
 
           <ol className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
             {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.n} delay={i * 140} className="relative">
+              <Reveal as="li" key={s.n} delay={i * 160} className="group relative">
                 <div className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-navy-900/20 font-serif text-lg text-navy-900">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full border border-navy-900/20 font-serif text-lg text-navy-900 transition-[background-color,border-color] duration-300 group-hover:border-gold group-hover:bg-gold">
                     {s.n}
                   </span>
-                  {i < STEPS.length - 1 && <span className="hidden h-px flex-1 bg-gradient-to-r from-navy-900/20 to-transparent md:block" />}
+                  {i < STEPS.length - 1 && <span className="draw-line hidden h-px flex-1 bg-gradient-to-r from-gold via-navy-900/20 to-transparent md:block" />}
                 </div>
                 <h3 className="mt-8 font-serif text-2xl text-navy-900">{s.title}</h3>
                 <p className="mt-3 max-w-xs leading-relaxed text-navy-900/60">{s.text}</p>
@@ -341,30 +355,30 @@ export default function Home() {
       {/* ───────────────────────── EL ESTUDIO ───────────────────────── */}
       <section id="estudio" className="overflow-hidden bg-paper py-24 sm:py-36">
         <div className="container-site grid items-center gap-16 lg:grid-cols-12 lg:gap-20">
-          <Reveal className="relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
-            <div className="absolute -bottom-5 -right-5 h-full w-full rounded-[2rem] border border-gold/60" aria-hidden />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand shadow-lift">
-              <Image
-                src="/jose-scheifler.jpg"
-                alt="Dr. José Antonio Scheifler, Licenciado en Comercio Internacional"
-                fill
-                sizes="(min-width: 1024px) 40vw, 90vw"
-                className="object-cover object-top"
-              />
+          <Reveal className="group relative mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none">
+            <div className="absolute -bottom-5 -right-5 h-full w-full rounded-[2rem] border border-gold/60 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 group-hover:translate-y-2" aria-hidden />
+            <Reveal variant="clip" delay={150} className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand shadow-lift">
+              <div className="reveal-zoom absolute inset-0">
+                <Image
+                  src="/jose-scheifler.jpg"
+                  alt="Dr. José Antonio Scheifler, Licenciado en Comercio Internacional"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 90vw"
+                  className="object-cover object-top"
+                />
+              </div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950/85 to-transparent p-7 pt-24 text-white">
                 <p className="font-serif text-2xl">Dr. José Antonio Scheifler</p>
                 <p className="mt-1 text-xs uppercase tracking-[0.18em] text-white/70">Licenciado en Comercio Internacional · Mat. N° 16007 CPCEER</p>
               </div>
-            </div>
+            </Reveal>
           </Reveal>
 
           <div className="lg:col-span-7">
             <Reveal>
               <span className="eyebrow text-gold-dark">El Estudio</span>
               <h2 className="mt-6 font-serif text-display-lg font-light text-navy-900">
-                Cuentas claras.
-                <br />
-                <span className="italic text-gold-dark">Negocios seguros.</span>
+                <Lines lines={["Cuentas claras.", <span key="b" className="italic text-gold-dark">Negocios seguros.</span>]} />
               </h2>
             </Reveal>
 
@@ -386,7 +400,8 @@ export default function Home() {
             </Reveal>
 
             <Reveal delay={200}>
-              <figure className="mt-12 rounded-3xl bg-navy-900 p-8 text-white sm:p-10">
+              <figure className="group relative mt-12 overflow-hidden rounded-3xl bg-navy-900 p-8 text-white sm:p-10">
+                <PointerGlow color="rgba(190,159,83,0.22)" size={360} />
                 <svg className="h-8 w-8 text-gold" viewBox="0 0 32 32" fill="currentColor" aria-hidden>
                   <path d="M9.3 25.6c-2.6 0-4.6-2-4.6-5.3 0-5.2 3.7-10.6 9-13.3l1.1 1.7c-3.5 2-5.6 4.8-5.9 7.6.4-.2.9-.3 1.5-.3 2.4 0 4.2 1.8 4.2 4.4 0 2.9-2.3 5.2-5.3 5.2zm13.6 0c-2.6 0-4.6-2-4.6-5.3 0-5.2 3.7-10.6 9-13.3l1.1 1.7c-3.5 2-5.6 4.8-5.9 7.6.4-.2.9-.3 1.5-.3 2.4 0 4.2 1.8 4.2 4.4 0 2.9-2.3 5.2-5.3 5.2z" />
                 </svg>
@@ -411,26 +426,31 @@ export default function Home() {
 
       {/* ───────────────────────── AGENDA ───────────────────────── */}
       <section id="agenda" className="bg-paper px-3 pb-3 sm:px-5 sm:pb-5">
-        <div className="grain relative overflow-hidden rounded-[2rem] bg-navy-900 px-6 py-20 text-center text-white sm:rounded-[2.5rem] sm:py-28">
+        <div className="grain group relative overflow-hidden rounded-[2rem] bg-navy-900 px-6 py-20 text-center text-white sm:rounded-[2.5rem] sm:py-28">
           <div className="meridians pointer-events-none absolute inset-0" />
           <div className="pointer-events-none absolute left-1/2 top-full h-[30rem] w-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/20 blur-3xl" />
+          <PointerGlow color="rgba(190,159,83,0.14)" size={560} />
           <Reveal className="relative mx-auto max-w-3xl">
             <span className="eyebrow text-gold">Videollamada · 30 minutos</span>
             <h2 className="mt-8 font-serif text-display-lg font-light">
-              ¿Necesita un <span className="italic text-gold">diagnóstico rápido?</span>
+              <Lines lines={[<>¿Necesita un <span className="italic text-gold">diagnóstico rápido?</span></>]} />
             </h2>
             <p className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-white/65">
               Los tiempos empresariales y públicos apremian. Coordine una videollamada directamente en nuestra agenda y
               evaluemos su situación.
             </p>
             <div className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <a href={SITE.calendar} target="_blank" rel="noopener noreferrer" className="btn-gold">
-                Agendar videollamada
-                <Arrow />
-              </a>
-              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
-                Escribir por WhatsApp
-              </a>
+              <Magnetic>
+                <a href={SITE.calendar} target="_blank" rel="noopener noreferrer" className="btn-gold">
+                  Agendar videollamada
+                  <Arrow />
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost-light">
+                  Escribir por WhatsApp
+                </a>
+              </Magnetic>
             </div>
             <p className="mt-8 text-xs text-white/40">Sincronizado con Google Calendar</p>
           </Reveal>
@@ -455,7 +475,7 @@ export default function Home() {
           <div className="lg:col-span-8">
             {FAQ.map((f, i) => (
               <Reveal key={f.q} delay={i * 60}>
-                <details className="group border-t border-navy-900/15 last:border-b" open={i === 0}>
+                <details className={`faq group border-t border-navy-900/15 ${i === FAQ.length - 1 ? "border-b" : ""}`} open={i === 0}>
                   <summary className="flex cursor-pointer list-none items-start justify-between gap-8 py-8">
                     <span className="flex gap-6">
                       <span className="pt-1.5 font-serif text-sm italic text-gold-dark">0{i + 1}</span>
@@ -463,7 +483,7 @@ export default function Home() {
                         {f.q}
                       </span>
                     </span>
-                    <span className="relative mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-navy-900/15 transition-all duration-300 group-open:rotate-45 group-open:border-gold group-open:bg-gold">
+                    <span className="relative mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-navy-900/15 transition-[transform,background-color,border-color] duration-300 ease-[cubic-bezier(0.2,0,0,1)] group-hover:border-gold group-open:rotate-[135deg] group-open:border-gold group-open:bg-gold">
                       <svg className="h-4 w-4 text-navy-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
                         <path strokeLinecap="round" strokeWidth={1.75} d="M12 5v14M5 12h14" />
                       </svg>
@@ -485,7 +505,7 @@ export default function Home() {
           <Reveal className="lg:col-span-5">
             <span className="eyebrow text-gold-dark">Contacto</span>
             <h2 className="mt-6 font-serif text-display-lg font-light text-navy-900">
-              Hablemos de <span className="italic text-gold-dark">negocios.</span>
+              <Lines lines={["Hablemos de", <span key="b" className="italic text-gold-dark">negocios.</span>]} />
             </h2>
             <p className="mt-8 max-w-md text-lg leading-relaxed text-navy-900/60">
               Complete el formulario y analizo su caso personalmente. Si prefiere algo más inmediato, elija el canal que le

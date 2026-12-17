@@ -31,11 +31,11 @@ export default function ContactForm() {
       <div className="flex min-h-[28rem] flex-col items-start justify-center animate-pop-in">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold/15 text-gold-dark">
           <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" pathLength={1} strokeDasharray={1} className="animate-draw" />
           </svg>
         </span>
-        <h3 className="mt-8 font-serif text-3xl text-navy-900">Mensaje recibido.</h3>
-        <p className="mt-3 max-w-sm text-navy-900/60">
+        <h3 className="mt-8 animate-blur-up font-serif text-3xl text-navy-900 [animation-delay:200ms]">Mensaje recibido.</h3>
+        <p className="mt-3 max-w-sm animate-blur-up text-navy-900/60 [animation-delay:300ms]">
           Gracias por escribir. Analizo su caso y le respondo a la brevedad.
         </p>
         <button type="button" onClick={() => setStatus("idle")} className="btn-ghost-dark mt-8 !py-3">
@@ -84,9 +84,13 @@ export default function ContactForm() {
       <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <button type="submit" disabled={status === "sending"} className="btn-navy w-full disabled:opacity-60 sm:w-auto">
           {status === "sending" ? "Enviando…" : "Enviar consulta"}
-          <svg className="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14m-6-6l6 6-6 6" />
-          </svg>
+          {status === "sending" ? (
+            <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+          ) : (
+            <svg className="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h14m-6-6l6 6-6 6" />
+            </svg>
+          )}
         </button>
         <p className="text-xs text-navy-900/45">Sus datos se usan solo para responder su consulta.</p>
       </div>

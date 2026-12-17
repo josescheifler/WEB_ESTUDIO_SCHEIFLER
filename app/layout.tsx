@@ -60,11 +60,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Saltar al contenido
         </a>
+        <div className="scroll-progress" aria-hidden />
         <Navbar />
         <div id="contenido">{children}</div>
         <Footer />
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal{opacity:1!important;transform:none!important;filter:none!important}.reveal-clip-layer{clip-path:none!important}.mask-inner,.draw-line,.reveal-zoom{transform:none!important}`}</style>
         </noscript>
       </body>
     </html>

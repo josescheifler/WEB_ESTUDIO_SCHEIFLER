@@ -72,7 +72,7 @@ export default function Footer() {
 
         <div
           aria-hidden
-          className="pointer-events-none mt-20 select-none whitespace-nowrap font-serif text-[clamp(3.5rem,13vw,12rem)] font-light leading-none tracking-[-0.04em] text-white/[0.05]"
+          className="wordmark-rise pointer-events-none mt-20 select-none whitespace-nowrap font-serif text-[clamp(3.5rem,13vw,12rem)] font-light leading-none tracking-[-0.04em] text-white/[0.05]"
         >
           Scheifler &amp; Asoc.
         </div>

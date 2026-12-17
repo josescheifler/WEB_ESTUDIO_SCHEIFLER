@@ -2,6 +2,8 @@ import typography from "@tailwindcss/typography";
 
 /** @type {import('tailwindcss').Config} */
 const config = {
+  // El hover solo aplica con mouse: en el celular no quedan tarjetas "pegadas" después de tocarlas.
+  future: { hoverOnlyWhenSupported: true },
   content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
@@ -65,6 +67,21 @@ const config = {
           from: { opacity: "0", transform: "translateY(12px) scale(0.97)" },
           to: { opacity: "1", transform: "translateY(0) scale(1)" },
         },
+        // Línea de título que sube desde detrás de una máscara
+        "line-up": {
+          from: { transform: "translateY(105%)" },
+          to: { transform: "translateY(0)" },
+        },
+        // Entrada con desenfoque: el texto "entra en foco"
+        "blur-up": {
+          from: { opacity: "0", transform: "translateY(16px)", filter: "blur(6px)" },
+          to: { opacity: "1", transform: "translateY(0)", filter: "blur(0)" },
+        },
+        "nav-in": {
+          from: { opacity: "0", transform: "translateY(-16px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        draw: { from: { strokeDashoffset: "1" }, to: { strokeDashoffset: "0" } },
       },
       animation: {
         "fade-up": "fade-up 1s cubic-bezier(0.16,1,0.3,1) both",
@@ -73,6 +90,11 @@ const config = {
         "slow-zoom": "slow-zoom 14s cubic-bezier(0.16,1,0.3,1) both",
         "scroll-dot": "scroll-dot 2s ease-in-out infinite",
         "pop-in": "pop-in 0.35s cubic-bezier(0.16,1,0.3,1) both",
+        "line-up": "line-up 1.1s cubic-bezier(0.16,1,0.3,1) both",
+        "blur-up": "blur-up 0.9s cubic-bezier(0.16,1,0.3,1) both",
+        // backwards (no both): al terminar suelta el transform para que el menú pueda ocultarse al bajar
+        "nav-in": "nav-in 0.8s cubic-bezier(0.16,1,0.3,1) backwards",
+        draw: "draw 0.6s cubic-bezier(0.2,0,0,1) 0.25s both",
       },
       typography: ({ theme }) => ({
         estudio: {
