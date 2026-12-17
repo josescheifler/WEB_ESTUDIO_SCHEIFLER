@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { COL, DIAPOSITIVAS, type Contexto } from "./diapositivas";
+import { fijarActividad, type Resultados } from "./participacion";
 
 const W = 1280;
 const H = 720;
@@ -9,7 +10,7 @@ const CUENTA_MS = 12 * 60_000;
 const DURACION_MIN = 45;
 
 type Cuenta = { corriendo: boolean; finEn: number; restanteMs: number };
-type Estado = { idx: number; paso: number; votos: { si: number; no: number }; cuenta: Cuenta; inicio: number | null };
+type Estado = { idx: number; paso: number; votos: { si: number; no: number }; cuenta: Cuenta; inicio: number | null; grilla: number | null };
 type Mensaje = { tipo: "estado"; estado: Estado } | { tipo: "hola" };
 
 // Canal compartido entre la ventana de la sala y la del orador (una sola instancia por ventana).
@@ -21,6 +22,7 @@ const INICIAL: Estado = {
   votos: { si: 0, no: 0 },
   cuenta: { corriendo: false, finEn: 0, restanteMs: CUENTA_MS },
   inicio: null,
+  grilla: null,
 };
 
 /** Escala el lienzo de 1280 × 720 para que entre en su contenedor. */
@@ -56,12 +58,14 @@ export default function Presentador({
   asistentes,
   qrSvg,
   urlRegistro,
+  res,
   onCerrar,
 }: {
   modo: "sala" | "orador";
   asistentes: { nombre: string }[];
   qrSvg: string;
   urlRegistro: string;
+  res: Resultados;
   onCerrar: () => void;
 }) {
   const [est, setEst] = useState<Estado>(INICIAL);
@@ -101,6 +105,15 @@ export default function Presentador({
     const t = setInterval(() => setAhora(Date.now()), 250);
     return () => clearInterval(t);
   }, []);
+
+  // Abre en los celulares la actividad de la diapositiva actual (y la cierra al salir de ella).
+  const actividad = DIAPOSITIVAS[est.idx].actividad ?? null;
+  const enviada = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (enviada.current === actividad) return;
+    enviada.current = actividad;
+    fijarActividad(actividad);
+  }, [actividad]);
 
   const ultimo = DIAPOSITIVAS.length - 1;
   const siguiente = useCallback(
@@ -195,6 +208,9 @@ export default function Presentador({
     cuenta: { restanteMs: restante, corriendo: est.cuenta.corriendo },
     alternarCuenta,
     reiniciarCuenta,
+    res,
+    grillaSel: est.grilla,
+    elegirGrilla: (id) => aplicar((e) => ({ ...e, grilla: id })),
   });
 
   const d = DIAPOSITIVAS[est.idx];
@@ -235,7 +251,7 @@ export default function Presentador({
               <div className="text-xs uppercase tracking-widest text-white/50">Diapositiva</div>
               <div className="text-4xl font-semibold">{est.idx}<span className="text-white/40">/{ultimo}</span></div>
               <div className="mt-1 text-sm text-white/60">{pasosTotal ? `Paso ${est.paso} de ${pasosTotal}` : d.titulo}</div>
-              <div className="mt-1 text-xs text-white/40">Presentes: {asistentes.length}</div>
+              <div className="mt-1 text-xs text-white/40">Presentes: {asistentes.length}{actividad ? ` · celulares: ${actividad}` : ""}</div>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-auto rounded-xl bg-white/5 p-5">

@@ -3,9 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { agregarManual, borrarAsistente, listarAsistentes, salir, type Lista } from "./actions";
+import { ACTIVIDADES, CAMPOS, ENFOQUES, RONDA } from "./contenido";
+import { borrarRespuestas, fijarActividad, resultados, type Resultados } from "./participacion";
 import Presentador from "./Presentador";
 
 const ROLES = ["Estudiante", "Jurado", "Docente", "Veedor/a", "Otro"];
+const VACIO: Resultados = { sesion: true, actividad: null, credito: { si: 0, no: 0 }, ronda: RONDA.map(() => ({ cuanti: 0, cuali: 0, mixto: 0 })), rondaTotal: 0, grillas: [], tickets: [] };
 const hora = (iso: string) => new Date(iso).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
 const input =
   "w-full rounded-xl border border-navy-900/15 bg-white px-4 py-3 text-navy-900 placeholder:text-navy-900/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/30";
@@ -25,19 +28,58 @@ export default function Panel({
   const [lista, setLista] = useState(inicial);
   const [modo, setModo] = useState<null | "sala" | "orador">(abrirOrador ? "orador" : null);
   const [aviso, setAviso] = useState("");
+  const [res, setRes] = useState<Resultados | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
   const refrescar = useCallback(async () => {
-    const l = await listarAsistentes();
+    const [l, r] = await Promise.all([listarAsistentes(), resultados()]);
     if (!l.sesion) router.refresh();
-    else setLista(l);
+    else {
+      setLista(l);
+      setRes(r);
+    }
   }, [router]);
 
   // Actualiza la lista cada 4 segundos (el contador de la bienvenida sube en vivo).
   useEffect(() => {
-    const t = setInterval(refrescar, 4000);
-    return () => clearInterval(t);
-  }, [refrescar]);
+    const t0 = setTimeout(refrescar, 0);
+    const t = setInterval(refrescar, modo ? 3000 : 4000);
+    return () => {
+      clearTimeout(t0);
+      clearInterval(t);
+    };
+  }, [refrescar, modo]);
+
+  async function abrirActividad(a: string) {
+    await fijarActividad(a || null);
+    refrescar();
+  }
+
+  async function vaciarRespuestas() {
+    if (!confirm("¿Borrar TODAS las respuestas de los celulares (votos, ronda, grillas y tickets)? No se puede deshacer.")) return;
+    setAviso((await borrarRespuestas()) ? "Respuestas borradas." : "No se pudieron borrar.");
+    refrescar();
+  }
+
+  function descargarRespuestas() {
+    if (!res) return;
+    const nombre = (k: string) => ENFOQUES.find((e) => e.k === k)?.t ?? "";
+    const filas: string[][] = [["Actividad", "Autor", "Caso", "Respuesta"]];
+    filas.push(["Votación crédito", "Total", "", `Sí: ${res.credito.si} · No: ${res.credito.no}`]);
+    RONDA.forEach((c, i) => filas.push(["Ronda rápida", "Total", "", `${c.t} → Cuanti ${res.ronda[i].cuanti} · Cuali ${res.ronda[i].cuali} · Mixto ${res.ronda[i].mixto}`]));
+    for (const g of res.grillas) {
+      for (const c of CAMPOS) filas.push(["Grilla", g.grupo || g.autor, String(g.caso), `${c.t} | Cuanti: ${g.cuanti[c.k] ?? ""} | Cuali: ${g.cuali[c.k] ?? ""}`]);
+      filas.push(["Grilla", g.grupo || g.autor, String(g.caso), `Diseño mixto: ${g.mixto}`]);
+    }
+    for (const t of res.tickets) filas.push(["Ticket de salida", t.autor, "", `${t.pregunta} | ${nombre(t.enfoque)} | ${t.porque}`]);
+    const csv = filas.map((f) => f.map((c) => `"${c.replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "respuestas-clase-publica.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   async function agregar(fd: FormData) {
     const r = await agregarManual(fd);
@@ -79,6 +121,7 @@ export default function Panel({
           asistentes={asistentes}
           qrSvg={qrSvg}
           urlRegistro={urlRegistro}
+          res={res ?? VACIO}
           onCerrar={() => {
             if (document.fullscreenElement) document.exitFullscreen();
             if (modo === "orador" && abrirOrador) window.close();
@@ -115,9 +158,45 @@ export default function Panel({
             <li>Tocá <b>Presentar</b>, arrastrá esa ventana al proyector y apretá <b>F</b> (pantalla completa).</li>
             <li>En la notebook abrí la <b>Vista del orador</b>: ves notas, cronómetro, la diapositiva siguiente, y manejás las dos ventanas a la vez.</li>
             <li>La primera diapositiva muestra el QR: el jurado se registra y el contador sube solo.</li>
+            <li>Después de registrarse, cada celular queda en la página de la clase. Al llegar al disparador, la ronda rápida, el TP y el cierre, la actividad se abre sola en los celulares y los resultados aparecen en la diapositiva.</li>
+            <li>Después del ensayo, borrá las respuestas de prueba con el botón de la sección Participación.</li>
             <li>Teclas: → / espacio avanza, ← retrocede, N notas, C cuenta regresiva del TP, F pantalla completa, Esc sale. Sirve un control remoto de presentaciones.</li>
           </ol>
         </details>
+
+        {res && (
+          <section className="mt-8 rounded-3xl border border-navy-900/[0.08] bg-white p-6 shadow-soft">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-serif text-xl text-navy-900">Participación desde los celulares</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-sm text-navy-900/60">
+                  Abierta ahora:{" "}
+                  <select value={res.actividad ?? ""} onChange={(e) => abrirActividad(e.target.value)} className="rounded-full border border-navy-900/15 bg-white px-3 py-2 text-sm text-navy-900">
+                    <option value="">Ninguna</option>
+                    {ACTIVIDADES.map((a) => <option key={a.k} value={a.k}>{a.t}</option>)}
+                  </select>
+                </label>
+                <button onClick={descargarRespuestas} className="rounded-full border border-navy-900/15 px-4 py-2 text-sm font-semibold text-navy-900 hover:bg-paper">Descargar respuestas</button>
+                <button onClick={vaciarRespuestas} className="rounded-full px-4 py-2 text-sm text-red-700 hover:bg-red-50">Borrar respuestas</button>
+              </div>
+            </div>
+            <p className="mt-1 text-xs text-navy-900/50">Al presentar, cada diapositiva abre su actividad sola; este selector sirve para probar sin presentar.</p>
+            <div className="mt-4 grid gap-3 text-sm sm:grid-cols-4">
+              {[
+                ["Votación", `${res.credito.si + res.credito.no}`, `Sí ${res.credito.si} · No ${res.credito.no}`],
+                ["Ronda rápida", `${res.rondaTotal}`, "celulares respondieron"],
+                ["Grillas", `${res.grillas.length}`, res.grillas.map((g) => `C${g.caso}`).join(" · ") || "ninguna"],
+                ["Tickets", `${res.tickets.length}`, "preguntas de salida"],
+              ].map(([t, n, d]) => (
+                <div key={t} className="rounded-2xl bg-paper px-4 py-3">
+                  <div className="text-navy-900/60">{t}</div>
+                  <div className="font-serif text-3xl text-navy-900">{n}</div>
+                  <div className="truncate text-xs text-navy-900/50">{d}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[340px_1fr]">
           <section className="rounded-3xl border border-navy-900/[0.08] bg-white p-6 shadow-soft">

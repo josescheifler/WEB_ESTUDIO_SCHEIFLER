@@ -65,8 +65,9 @@ export async function salir() {
 export async function anotarse(formData: FormData): Promise<Resultado> {
   if (texto(formData, "sitio", 200)) return { ok: true, mensaje: "¡Listo!" }; // trampa para bots
 
+  // Holgado: toda el aula puede salir por la misma IP (wifi de la facultad).
   const ip = clientIp(await headers());
-  const limite = rateLimit(`clase:registro:${ip}`, 6, 10 * 60_000);
+  const limite = rateLimit(`clase:registro:${ip}`, 150, 10 * 60_000);
   if (!limite.ok) return { ok: false, mensaje: "Ya se registraron varias personas desde este equipo. Esperá unos minutos." };
 
   const nombre = texto(formData, "nombre", 120);

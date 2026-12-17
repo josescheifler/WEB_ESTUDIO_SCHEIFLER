@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { ReactNode } from "react";
+import { BIBLIOGRAFIA, CAMPOS, CASOS, ENFOQUES, PREGUNTA_CREDITO, RONDA, type Actividad, type Enfoque } from "./contenido";
+import type { Resultados } from "./participacion";
 
 // Diapositivas de la clase pública en versión web (lienzo fijo de 1280 × 720, se escala a la pantalla).
 // Mismo contenido y paleta que el .pptx: azul = cuantitativo, naranja = cualitativo.
@@ -26,6 +28,9 @@ export type Contexto = {
   cuenta: { restanteMs: number; corriendo: boolean };
   alternarCuenta: () => void;
   reiniciarCuenta: () => void;
+  res: Resultados;
+  grillaSel: number | null;
+  elegirGrilla: (id: number | null) => void;
 };
 
 export type Diapositiva = {
@@ -34,23 +39,18 @@ export type Diapositiva = {
   minuto: number; // minuto del plan en que debería empezar
   notas: string;
   oscura?: boolean;
+  actividad?: Actividad; // se abre en los celulares mientras esta diapositiva está en pantalla
   render: (c: Contexto) => ReactNode;
 };
 
 const IMG = "/clase-publica/";
-const Ico = ({ n, c = "w", s = 48, className = "" }: { n: string; c?: "w" | "b" | "o" | "g"; s?: number; className?: string }) => (
-  <img src={`${IMG}i_${n}_${c}.png`} alt="" width={s} height={s} className={className} style={{ width: s, height: s }} />
-);
 const Punto = ({ bg, children, s = 64, fs = 22 }: { bg: string; children: ReactNode; s?: number; fs?: number }) => (
   <div className="flex shrink-0 items-center justify-center rounded-full font-serif font-semibold text-white" style={{ background: bg, width: s, height: s, fontSize: fs }}>
     {children}
   </div>
 );
-const IcoPunto = ({ n, bg, s = 64 }: { n: string; bg: string; s?: number }) => (
-  <Punto bg={bg} s={s}>
-    <Ico n={n} s={Math.round(s * 0.5)} />
-  </Punto>
-);
+const colorEnfoque: Record<Enfoque, string> = { cuanti: COL.azul, cuali: COL.naranja, mixto: COL.verde };
+const nombreEnfoque = (e: Enfoque) => ENFOQUES.find((x) => x.k === e)!.t;
 const Retrato = ({ k, nombre, fechas, s = 92 }: { k: string; nombre: string; fechas: string; s?: number }) => (
   <div className="flex items-center gap-3">
     <img src={`${IMG}p_${k}.png`} alt={`Retrato de ${nombre}`} width={s} height={s} style={{ width: s, height: s }} />
@@ -119,14 +119,14 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     titulo: "Bienvenida y asistencia",
     minuto: 0,
     oscura: true,
-    notas: "Proyectar mientras entra el jurado. Cada asistente escanea el QR y se anota; el contador sube en vivo. Con la flecha → empieza la clase y arranca el cronómetro.",
+    notas: "Proyectar mientras entra el jurado. Cada asistente escanea el QR y se anota; el contador sube en vivo. Después del registro, el celular queda en la página de la clase: ahí se abren solas las actividades. Con la flecha → empieza la clase y arranca el cronómetro.",
     render: ({ asistentes, qrSvg, urlRegistro }) => (
       <Oscura>
         <div className="grid h-full grid-cols-[1fr_380px] items-center gap-16">
           <div>
             <div className="text-[16px] font-semibold uppercase tracking-[0.2em]" style={{ color: COL.crema }}>Antes de empezar</div>
             <h1 className="mt-4 font-serif text-[58px] font-semibold leading-[1.05]">Registrá tu asistencia</h1>
-            <p className="mt-5 text-[22px] text-white/80">Escaneá el código con la cámara del celular y escribí tu nombre.</p>
+            <p className="mt-5 text-[22px] text-white/80">Escaneá el código con la cámara del celular y escribí tu nombre. Dejá la página abierta: desde ahí vas a votar y responder durante la clase.</p>
             <p className="mt-2 break-all font-mono text-[17px] text-white/60">{urlRegistro.replace(/^https?:\/\//, "")}</p>
             <div className="mt-10 flex items-end gap-4">
               <span className="font-serif text-[96px] font-semibold leading-none" style={{ color: COL.crema }}>{asistentes.length}</span>
@@ -172,40 +172,50 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     pasos: 2,
     minuto: 0,
     oscura: true,
-    notas: "Mayéutica: '¿Qué harían primero si les encargaran averiguarlo?'. Paso 1 (opcional): mano alzada '¿Pedirías un crédito bancario para tu negocio?' y contar con los botones; después preguntarle '¿por qué?' a alguien que dijo que no. Paso 2: los dos recuadros. Son dos formas de preguntar sobre el mismo problema: ese es el tema de la clase.",
-    render: ({ paso, votos, votar }) => (
+    actividad: "credito",
+    notas: "Mayéutica: '¿Qué harían primero si les encargaran averiguarlo?'. Votan en el celular apenas aparece esta diapositiva. Paso 1: se muestra el resultado (los botones + y − suman votos a mano alzada de quien no tiene celular); después preguntarle '¿por qué?' a alguien que dijo que no. Paso 2: los dos recuadros. Son dos formas de preguntar sobre el mismo problema: ese es el tema de la clase.",
+    render: ({ paso, votos, votar, res }) => (
       <Oscura>
-        <div className="absolute right-[76px] top-[48px] flex items-center gap-3">
-          <IcoPunto n="store" bg={COL.salvia} s={84} />
-          <span className="text-[28px] text-white/70">⇢</span>
-          <IcoPunto n="bank" bg={COL.salvia} s={84} />
-        </div>
         <h1 className="absolute left-[76px] top-[190px] max-w-[1050px] font-serif text-[54px] font-semibold leading-[1.1]">¿Por qué las pymes de Concordia casi no usan crédito bancario?</h1>
         <div className="absolute inset-x-[76px] top-[420px]">
-          {paso === 1 && (
-            <Aparece si className="flex items-center gap-8">
-              <span className="text-[24px] text-white/85">¿Pedirías un crédito bancario para tu negocio?</span>
-              {(["si", "no"] as const).map((k) => (
-                <div key={k} className="flex items-center gap-3 rounded-2xl bg-white/10 px-5 py-3">
-                  <span className="text-[22px] font-semibold uppercase">{k === "si" ? "Sí" : "No"}</span>
-                  <button onClick={() => votar(k, -1)} className="h-10 w-10 rounded-full bg-white/15 text-[24px] hover:bg-white/25">−</button>
-                  <span className="w-[64px] text-center font-serif text-[48px] font-semibold" style={{ color: COL.crema }}>{votos[k]}</span>
-                  <button onClick={() => votar(k, 1)} className="h-10 w-10 rounded-full bg-white/15 text-[24px] hover:bg-white/25">+</button>
-                </div>
-              ))}
-            </Aparece>
+          {paso === 0 && (
+            <p className="text-[24px] text-white/85">
+              Votá en el celular: <i>{PREGUNTA_CREDITO}</i> <span className="ml-3 rounded-full bg-white/15 px-4 py-1 text-[20px]">{res.credito.si + res.credito.no} votos</span>
+            </p>
           )}
+          {paso === 1 && (() => {
+            const tot = { si: votos.si + res.credito.si, no: votos.no + res.credito.no };
+            const n = tot.si + tot.no;
+            return (
+              <Aparece si>
+                <div className="text-[24px] text-white/85">{PREGUNTA_CREDITO}</div>
+                <div className="mt-4 space-y-3">
+                  {(["si", "no"] as const).map((k) => (
+                    <div key={k} className="flex items-center gap-4">
+                      <span className="w-[56px] text-[24px] font-semibold">{k === "si" ? "Sí" : "No"}</span>
+                      <div className="h-[46px] flex-1 overflow-hidden rounded-full bg-white/10">
+                        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${n ? (tot[k] / n) * 100 : 0}%`, background: k === "si" ? COL.azul : COL.naranja }} />
+                      </div>
+                      <span className="w-[80px] text-right font-serif text-[40px] font-semibold tabular-nums" style={{ color: COL.crema }}>{tot[k]}</span>
+                      <button onClick={() => votar(k, -1)} title="Restar un voto a mano alzada" className="h-9 w-9 rounded-full bg-white/10 text-[20px] hover:bg-white/25">−</button>
+                      <button onClick={() => votar(k, 1)} title="Sumar un voto a mano alzada" className="h-9 w-9 rounded-full bg-white/10 text-[20px] hover:bg-white/25">+</button>
+                    </div>
+                  ))}
+                </div>
+              </Aparece>
+            );
+          })()}
           <Aparece si={paso >= 2} className="grid grid-cols-2 gap-8">
             {[
-              [COL.azul, "¿Cuántas? ¿Cuáles?", "Contar, medir, buscar qué variables se asocian", "chart"],
-              [COL.naranja, "¿Por qué? ¿Cómo lo viven?", "Comprender sentidos, experiencias, decisiones", "talk"],
+              [COL.azul, "¿Cuántas? ¿Cuáles?", "Contar, medir, buscar qué variables se asocian", "123"],
+              [COL.naranja, "¿Por qué? ¿Cómo lo viven?", "Comprender sentidos, experiencias, decisiones", "Aa"],
             ].map(([bg, t, d, ic]) => (
               <Tarjeta key={t} bg={bg} className="flex items-center justify-between gap-4 px-7 py-6">
                 <div>
                   <div className="text-[28px] font-bold">{t}</div>
                   <div className="mt-1 text-[20px] text-white/90">{d}</div>
                 </div>
-                <Ico n={ic} s={78} />
+                <span className="font-serif text-[64px] font-semibold text-white/35">{ic}</span>
               </Tarjeta>
             ))}
           </Aparece>
@@ -250,8 +260,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
             ))}
           </div>
           <Tarjeta bg={COL.crema} className="px-6 py-6">
-            <Ico n="key" c="o" s={60} />
-            <div className="mt-5 text-[23px] font-bold" style={{ color: COL.verde }}>Clave</div>
+            <div className="text-[23px] font-bold" style={{ color: COL.verde }}>Clave</div>
             <p className="mt-2 text-[20px] leading-snug">Cuantitativo y cualitativo son <b>enfoques</b>, no técnicas. Una entrevista puede estar en los dos: cambia cómo se usa.</p>
           </Tarjeta>
         </div>
@@ -271,7 +280,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           ].map(([col, k, sub, ic, ppl, items]) => (
             <Tarjeta key={k as string} bg={COL.claro} className="px-7 py-6">
               <div className="flex items-center gap-4">
-                <IcoPunto n={ic as string} bg={col as string} s={70} />
+                <Punto bg={col as string} s={70} fs={ic === "chart" ? 20 : 26}>{ic === "chart" ? "123" : "Aa"}</Punto>
                 <div>
                   <div className="text-[28px] font-bold" style={{ color: col as string }}>{k as string}</div>
                   <div className="text-[19px] italic">{sub as string}</div>
@@ -333,13 +342,13 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           {[
             [COL.azul, "Cuantitativo", "b", COL.celeste, [["Validez", "¿medimos lo que queremos medir?", "target"], ["Confiabilidad", "¿repetida la medición, da lo mismo?", "redo"]]],
             [COL.naranja, "Cualitativo", "o", COL.crema, [["Credibilidad", "¿los actores se reconocen en los resultados?", "usercheck"], ["Transferibilidad", "¿sirve para contextos similares?", "transfer"], ["Dependencia y confirmabilidad", "¿otro puede seguir y auditar el proceso?", "search"]]],
-          ].map(([col, k, c, bg, items]) => (
+          ].map(([col, k, , bg, items]) => (
             <div key={k as string}>
               <div className="text-[25px] font-bold" style={{ color: col as string }}>{k as string}</div>
               <div className="mt-3 space-y-3">
                 {(items as string[][]).map((it, i) => (
                   <Tarjeta key={it[0]} bg={i % 2 ? COL.claro : (bg as string)} className="flex items-center gap-4 px-5 py-4">
-                    <Ico n={it[2]} c={c as "b" | "o"} s={44} />
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: col as string }} />
                     <span className="text-[19px] leading-snug"><b>{it[0]}:</b> {it[1]}</span>
                   </Tarjeta>
                 ))}
@@ -363,11 +372,11 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           {[
             [COL.azul, COL.celeste, "Versión cuantitativa", "clipboard", "b", "¿Qué proporción de pymes usó crédito y qué características se asocian a ese uso?", ["Muestra aleatoria de un padrón de pymes", "Cuestionario cerrado", "Tablas, chi-cuadrado, regresión logística"]],
             [COL.naranja, COL.crema, "Versión cualitativa", "mic", "o", "¿Cómo interpretan los dueños el endeudamiento y por qué deciden no tomar crédito?", ["10 a 15 dueños elegidos por sector y tamaño", "Entrevista semiestructurada", "Codificación y análisis temático"]],
-          ].map(([col, bg, k, ic, c, q, items]) => (
+          ].map(([col, bg, k, ic, , q, items]) => (
             <Tarjeta key={k as string} bg={bg as string} className="h-[380px] px-7 py-6">
               <div className="flex items-center justify-between">
                 <span className="text-[25px] font-bold" style={{ color: col as string }}>{k as string}</span>
-                <Ico n={ic as string} c={c as "b" | "o"} s={52} />
+                <Punto bg={col as string} s={52} fs={ic === "clipboard" ? 16 : 20}>{ic === "clipboard" ? "123" : "Aa"}</Punto>
               </div>
               <p className="mt-3 text-[20px] italic leading-snug">{q as string}</p>
               <ul className="mt-5 list-disc space-y-2 pl-6 text-[19px]">
@@ -390,7 +399,7 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           {[["Incompatibilidad", "Paradigmas inconmensurables (Kuhn): no se mezclan", "kuhn", "Thomas Kuhn"], ["Complementariedad", "Triangulación (Denzin): combinar datos, teorías o métodos", "denzin", "Norman Denzin"], ["Más allá de la díada", "La pregunta define la estrategia (Bonilla-Castro, Marradi, Piovani)", "", ""]].map(([t, d, k, nom], i) => (
             <Tarjeta key={t} bg={i === 2 ? COL.verde : COL.claro} className="h-[220px] px-5 py-5" style={{ color: i === 2 ? "#fff" : COL.dk }}>
               <div className="flex items-center gap-4">
-                {k ? <img src={`${IMG}p_${k}.png`} alt={`Retrato de ${nom}`} width={76} height={76} style={{ width: 76, height: 76 }} /> : <IcoPunto n="compass" bg={COL.naranja} s={76} />}
+                {k ? <img src={`${IMG}p_${k}.png`} alt={`Retrato de ${nom}`} width={76} height={76} style={{ width: 76, height: 76 }} /> : <div className="flex -space-x-3"><Punto bg={COL.azul} s={60} fs={16}>123</Punto><Punto bg={COL.naranja} s={60} fs={20}>Aa</Punto></div>}
                 <span className="text-[23px] font-bold leading-tight">{t}</span>
               </div>
               <p className="mt-4 text-[19px] leading-snug">{d}</p>
@@ -417,34 +426,47 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     titulo: "Ronda rápida",
     pasos: 4,
     minuto: 22,
-    notas: "En parejas, 30 segundos por enunciado; después contraste en voz alta. Cada → revela una respuesta. Pedir siempre el porqué: lo que importa es la justificación. Si hay atraso, usar solo 1 y 3.",
-    render: ({ paso }) => {
-      const casos: [string, string, string, string][] = [
-        ["Satisfacción de los contribuyentes con la atención de ATER en toda la provincia", "users", "Cuantitativo", COL.azul],
-        ["Cómo vivieron los empleados de una cooperativa citrícola el cambio a un ERP", "laptop", "Cualitativo", COL.naranja],
-        ["Si la morosidad municipal cambió después de una moratoria, y por qué", "invoice", "Mixto", COL.verde],
-        ["Cómo deciden sus honorarios los estudios contables de Concordia", "calc", "Cualitativo", COL.naranja],
-      ];
-      return (
-        <Marco titulo="Ronda rápida: ¿cuanti, cuali o mixto?" n={11}>
-          <div className="grid grid-cols-2 gap-6">
-            {casos.map(([t, ic, r, col], i) => (
-              <Tarjeta key={t} bg={COL.claro} className="relative flex h-[200px] items-center gap-5 px-6">
-                <IcoPunto n={ic} bg={COL.verde} s={72} />
-                <p className="text-[22px] leading-snug">{t}</p>
-                <span className={`absolute right-4 top-3 rounded-full px-4 py-1 text-[16px] font-bold text-white transition-all duration-500 ${i < paso ? "scale-100 opacity-100" : "scale-75 opacity-0"}`} style={{ background: col }}>{r}</span>
+    actividad: "ronda",
+    notas: "Clasifican los cuatro temas en el celular (30 segundos por tema, conversando en parejas). Las barras muestran en vivo cómo votó la sala. Cada → revela la respuesta esperada: pedir el porqué a alguien que votó distinto. Si hay atraso, discutir solo 1 y 3.",
+    render: ({ paso, res }) => (
+      <Marco titulo="Ronda rápida: ¿cuanti, cuali o mixto?" n={11}>
+        <div className="absolute right-[64px] top-[46px] rounded-full px-4 py-1 text-[17px] font-semibold text-white" style={{ background: COL.salvia }}>{res.rondaTotal} {res.rondaTotal === 1 ? "respuesta" : "respuestas"} desde el celular</div>
+        <div className="grid grid-cols-2 gap-6">
+          {RONDA.map((c, i) => {
+            const votos = res.ronda[i];
+            const n = votos.cuanti + votos.cuali + votos.mixto;
+            const revelado = i < paso;
+            return (
+              <Tarjeta key={c.t} bg={COL.claro} className="relative h-[232px] px-6 py-5">
+                <div className="flex items-start gap-4">
+                  <Punto bg={COL.verde} s={48} fs={22}>{i + 1}</Punto>
+                  <p className="pr-[120px] text-[21px] leading-snug">{c.t}</p>
+                </div>
+                <span className={`absolute right-4 top-4 rounded-full px-4 py-1 text-[16px] font-bold text-white transition-all duration-500 ${revelado ? "scale-100 opacity-100" : "scale-75 opacity-0"}`} style={{ background: colorEnfoque[c.r] }}>{nombreEnfoque(c.r)}</span>
+                <div className="absolute inset-x-6 bottom-4 space-y-[6px]">
+                  {ENFOQUES.map((e) => (
+                    <div key={e.k} className={`flex items-center gap-3 text-[15px] transition-opacity duration-500 ${revelado && e.k !== c.r ? "opacity-40" : ""}`}>
+                      <span className="w-[100px]">{e.t}</span>
+                      <div className="h-[16px] flex-1 overflow-hidden rounded-full bg-white">
+                        <div className="h-full rounded-full transition-all duration-700" style={{ width: `${n ? (votos[e.k] / n) * 100 : 0}%`, background: colorEnfoque[e.k] }} />
+                      </div>
+                      <span className="w-[28px] text-right font-semibold tabular-nums">{votos[e.k]}</span>
+                    </div>
+                  ))}
+                </div>
               </Tarjeta>
-            ))}
-          </div>
-        </Marco>
-      );
-    },
+            );
+          })}
+        </div>
+      </Marco>
+    ),
   },
   {
     titulo: "Manos a la obra",
     minuto: 25,
-    notas: "Repartir tarjetas (Anexo A) y grillas (Anexo B). Click en el reloj (o tecla C) para iniciar la cuenta regresiva de 12 minutos. Recorrer los grupos: revisar la coherencia entre pregunta, unidad de análisis, muestra e instrumento. Error frecuente: una pregunta 'cualitativa' que en realidad pide contar.",
-    render: ({ cuenta, alternarCuenta, reiniciarCuenta }) => (
+    actividad: "grilla",
+    notas: "Cada grupo completa la grilla en un celular (pestaña Actividad: elige caso, escribe las dos versiones y el diseño mixto); los casos también están en la pestaña Casos. Tener las tarjetas y grillas en papel por si falla la conexión. Click en el reloj (o tecla C) para iniciar la cuenta regresiva de 12 minutos. Recorrer los grupos: revisar la coherencia entre pregunta, unidad de análisis, muestra e instrumento. Error frecuente: una pregunta 'cualitativa' que en realidad pide contar.",
+    render: ({ cuenta, alternarCuenta, reiniciarCuenta, res }) => (
       <Marco titulo="Manos a la obra" n={12}>
         <div className="grid grid-cols-[1fr_400px] gap-8">
           <Tarjeta bg={COL.claro} className="h-[500px] px-8 py-7">
@@ -454,16 +476,21 @@ export const DIAPOSITIVAS: Diapositiva[] = [
               <li>Completen la grilla: pregunta, objetivo, unidad de análisis, muestra, técnica, dato, análisis, criterio de calidad</li>
               <li>Propongan en una oración un diseño mixto</li>
             </ol>
+            <p className="mt-6 text-[19px]" style={{ color: COL.gris }}>Un integrante por grupo la completa en el celular, en la pestaña <b>Actividad</b>. Los casos están en la pestaña <b>Casos</b>.</p>
           </Tarjeta>
           <div className="flex flex-col gap-4">
-            {[["1", "Facturación electrónica y monotributo"], ["2", "Información contable en la citricultura"], ["3", "Rotación de personal en el comercio"]].map(([n, t]) => (
-              <div key={n} className="flex items-center gap-4">
-                <Punto bg={COL.naranja} s={66} fs={26}>{n}</Punto>
-                <span className="text-[21px] leading-snug">{t}</span>
-              </div>
-            ))}
+            {CASOS.map((c) => {
+              const k = res.grillas.filter((g) => g.caso === c.n).length;
+              return (
+                <div key={c.n} className="flex items-center gap-4">
+                  <Punto bg={COL.naranja} s={60} fs={24}>{c.n}</Punto>
+                  <span className="flex-1 text-[20px] leading-snug">{c.titulo}</span>
+                  <span className="rounded-full px-3 py-1 text-[15px] font-semibold" style={{ background: k ? COL.verde : COL.claro, color: k ? "#fff" : COL.gris }}>{k} {k === 1 ? "grilla" : "grillas"}</span>
+                </div>
+              );
+            })}
             <button onClick={alternarCuenta} onDoubleClick={reiniciarCuenta} title="Click: iniciar/pausar · doble click: reiniciar" className="mt-auto flex h-[150px] items-center justify-center gap-4 rounded-[18px] text-white" style={{ background: cuenta.restanteMs === 0 ? COL.naranja : COL.verde }}>
-              <Ico n="clock" s={52} className={cuenta.corriendo ? "animate-pulse" : ""} />
+              <span className={`h-4 w-4 rounded-full bg-white ${cuenta.corriendo ? "animate-pulse" : "opacity-40"}`} />
               <span className="font-serif text-[64px] font-semibold tabular-nums">{mmss(cuenta.restanteMs)}</span>
             </button>
           </div>
@@ -474,12 +501,42 @@ export const DIAPOSITIVAS: Diapositiva[] = [
   {
     titulo: "Puesta en común",
     minuto: 37,
-    notas: "5 minutos: pasa un grupo por caso (unos 90 segundos cada uno); si hay atraso, solo 2 grupos. Leen sus dos preguntas y su diseño mixto; el resto valida con la matriz. Completar la grilla en vivo. Corregir un error en voz alta con los criterios: coherencia pregunta-unidad-instrumento, justificación del enfoque, criterio de calidad.",
-    render: () => (
-      <Marco titulo="Puesta en común" n={13}>
-        <Tabla paso={6} cab="Decisión" filas={["Pregunta", "Unidad de análisis", "Muestra", "Técnica", "Análisis", "Calidad"].map((r) => [r, "", ""] as [string, string, string])} />
-      </Marco>
-    ),
+    actividad: "grilla",
+    notas: "5 minutos: pasa un grupo por caso (unos 90 segundos cada uno); si hay atraso, solo 2 grupos. Click en un grupo para proyectar su grilla tal como la mandó. El resto valida con la matriz. Corregir un error en voz alta con los criterios: coherencia pregunta-unidad-instrumento, justificación del enfoque, criterio de calidad.",
+    render: ({ res, grillaSel, elegirGrilla }) => {
+      const g = res.grillas.find((x) => x.id === grillaSel) ?? null;
+      return (
+        <Marco titulo="Puesta en común" n={13}>
+          <div className="-mt-[10px] mb-[10px] flex h-[40px] flex-wrap gap-2 overflow-hidden">
+            {res.grillas.length === 0 && <span className="text-[17px]" style={{ color: COL.gris }}>Todavía no llegaron grillas desde los celulares.</span>}
+            {res.grillas.map((x) => (
+              <button key={x.id} onClick={() => elegirGrilla(x.id === grillaSel ? null : x.id)} className="rounded-full px-4 py-[6px] text-[15px] font-semibold" style={x.id === grillaSel ? { background: COL.naranja, color: "#fff" } : { background: COL.claro, color: COL.verde }}>
+                Caso {x.caso} · {(x.grupo || x.autor).slice(0, 28)}
+              </button>
+            ))}
+          </div>
+          <table className="w-full table-fixed border-collapse text-[15px] leading-tight">
+            <thead>
+              <tr className="text-left text-[17px] text-white">
+                <th className="w-[19%] px-3 py-2" style={{ background: COL.verde }}>{g ? `Caso ${g.caso}` : "Decisión"}</th>
+                <th className="px-3 py-2" style={{ background: COL.azul }}>Cuantitativo</th>
+                <th className="px-3 py-2" style={{ background: COL.naranja }}>Cualitativo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CAMPOS.map((c) => (
+                <tr key={c.k} style={{ borderBottom: "1px solid #C9D9CF" }}>
+                  <td className="h-[48px] px-3 font-bold" style={{ background: COL.claro, color: COL.verde }}>{c.t}</td>
+                  <td className="px-3"><span className="line-clamp-2">{g?.cuanti[c.k]}</span></td>
+                  <td className="px-3"><span className="line-clamp-2">{g?.cuali[c.k]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-3 line-clamp-2 text-[17px]"><b style={{ color: COL.verde }}>Diseño mixto:</b> {g?.mixto}</p>
+        </Marco>
+      );
+    },
   },
   {
     titulo: "Ética",
@@ -488,13 +545,12 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     render: () => (
       <Marco titulo="Ética: lo que no cambia entre enfoques" n={14}>
         <div className="grid grid-cols-2 gap-6">
-          {[["Consentimiento informado", "Saber para qué se los estudia y poder negarse", "sign"], ["Confidencialidad", "En lo cualitativo, pocos casos y mucho detalle: cuidar que nadie sea reconocible", "mask"], ["Secreto profesional", "Datos contables y tributarios sensibles: investigar no exime", "lock"], ["Devolución", "Los resultados vuelven a quienes participaron", "hands"]].map(([t, d, ic], i) => (
-            <Tarjeta key={t} bg={i % 3 === 0 ? COL.claro : COL.crema} className="flex h-[165px] items-start justify-between gap-4 px-6 py-5">
+          {[["Consentimiento informado", "Saber para qué se los estudia y poder negarse", "sign"], ["Confidencialidad", "En lo cualitativo, pocos casos y mucho detalle: cuidar que nadie sea reconocible", "mask"], ["Secreto profesional", "Datos contables y tributarios sensibles: investigar no exime", "lock"], ["Devolución", "Los resultados vuelven a quienes participaron", "hands"]].map(([t, d], i) => (
+            <Tarjeta key={t} bg={i % 3 === 0 ? COL.claro : COL.crema} className="flex h-[165px] items-start gap-4 px-6 py-5">
               <div>
                 <div className="text-[23px] font-bold" style={{ color: COL.verde }}>{t}</div>
                 <p className="mt-1 text-[19px] leading-snug">{d}</p>
               </div>
-              <Ico n={ic} c="g" s={56} />
             </Tarjeta>
           ))}
         </div>
@@ -506,7 +562,8 @@ export const DIAPOSITIVAS: Diapositiva[] = [
     titulo: "Cierre",
     minuto: 44,
     oscura: true,
-    notas: "Puente con el taller: en el TP 1 van a fichar tres artículos y, con esta matriz, identificar el enfoque de cada autor; en el TP 2 van a justificar el diseño de su propio proyecto. Pedir el ticket de salida en papel (1 minuto).",
+    actividad: "ticket",
+    notas: "Puente con el taller: en el TP 1 van a fichar tres artículos y, con esta matriz, identificar el enfoque de cada autor; en el TP 2 van a justificar el diseño de su propio proyecto. El ticket de salida se abre solo en los celulares (1 minuto); la diapositiva siguiente muestra las respuestas en vivo.",
     render: () => (
       <Oscura>
         <h1 className="absolute left-[76px] top-[200px] font-serif text-[64px] font-semibold">La pregunta manda</h1>
@@ -519,30 +576,54 @@ export const DIAPOSITIVAS: Diapositiva[] = [
           ))}
         </div>
         <p className="absolute inset-x-[76px] top-[530px] text-[20px] italic" style={{ color: COL.claro }}>
-          Ticket de salida: escribí una pregunta de investigación sobre tu futura profesión y el enfoque que usarías, y por qué.
+          Ticket de salida, en el celular: escribí una pregunta de investigación sobre tu futura profesión, el enfoque que usarías y por qué.
         </p>
+      </Oscura>
+    ),
+  },
+  {
+    titulo: "Tickets de salida",
+    minuto: 44,
+    oscura: true,
+    actividad: "ticket",
+    notas: "Las preguntas llegan en vivo. Leer dos en voz alta: una cuantitativa y una cualitativa, y preguntar si el enfoque elegido es coherente con la pregunta. Cierre meta: esta clase fue un diseño mixto (votos contados y respuestas interpretadas).",
+    render: ({ res }) => (
+      <Oscura>
+        <div className="flex items-end justify-between pt-[44px]">
+          <h1 className="font-serif text-[46px] font-semibold">Tickets de salida</h1>
+          <div className="flex gap-3 pb-2">
+            {ENFOQUES.map((e) => (
+              <span key={e.k} className="rounded-full px-4 py-1 text-[17px] font-semibold" style={{ background: colorEnfoque[e.k], boxShadow: e.k === "mixto" ? "inset 0 0 0 2px rgba(255,255,255,.5)" : undefined }}>
+                {e.t}: {res.tickets.filter((t) => t.enfoque === e.k).length}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="mt-6 grid grid-cols-3 gap-4">
+          {res.tickets.length === 0 && <p className="col-span-3 text-[22px] text-white/70">Esperando las primeras preguntas…</p>}
+          {res.tickets.slice(-9).reverse().map((t) => (
+            <div key={t.id} className="animate-pop-in h-[172px] overflow-hidden rounded-[16px] bg-white px-5 py-4" style={{ color: COL.dk }}>
+              <span className="rounded-full px-3 py-[2px] text-[13px] font-bold text-white" style={{ background: colorEnfoque[t.enfoque] }}>{nombreEnfoque(t.enfoque)}</span>
+              <p className="mt-2 line-clamp-3 text-[17px] font-semibold leading-snug">{t.pregunta}</p>
+              <p className="mt-1 line-clamp-2 text-[14px] leading-snug" style={{ color: COL.gris }}>{t.porque}</p>
+            </div>
+          ))}
+        </div>
       </Oscura>
     ),
   },
   {
     titulo: "Bibliografía",
     minuto: 45,
+    actividad: "ticket",
     notas: "Bibliografía obligatoria del programa (Res. C.D. 256/24), Unidad I y IV, más material de apoyo de acceso abierto.",
     render: () => (
       <Marco titulo="Bibliografía" n={16}>
         <ul className="space-y-[10px] text-[17px] leading-snug">
-          {[
-            "Bonilla-Castro, E. y Rodríguez Sehk, P. (2005). Más allá del dilema de los métodos. Norma.",
-            "Hernández Sampieri, R., Fernández, C. y Baptista, P. (2010). Metodología de la investigación (5.ª ed.). McGraw-Hill.",
-            "Marradi, A., Archenti, N. y Piovani, J. I. (2018). Manual de metodología de las ciencias sociales. Siglo XXI.",
-            "Sautu, R., Boniolo, P., Dalle, P. y Elbert, R. (2005). Manual de metodología. CLACSO.",
-            "Piovani, J. I. et al. Producción y reproducción de sentidos en torno a lo cualitativo y lo cuantitativo. En Cohen y Piovani (comps.), La metodología de la investigación en debate.",
-            "Barbosa, O., Mingo, G., Gamarci, A. y Weidmann, G. (2020). Nota de cátedra Unidad I. FCECO-UNER.",
-            "Reyes Suárez, A., Piovani, J. I. y Potaschner, E. (2016). La investigación social y su práctica. UNLP.",
-          ].map((r) => <li key={r} className="pl-8 -indent-8">{r}</li>)}
+          {BIBLIOGRAFIA.map((r) => <li key={r} className="pl-8 -indent-8">{r}</li>)}
         </ul>
         <p className="mt-6 text-[13px] italic" style={{ color: COL.gris }}>
-          Retratos: Wikimedia Commons. Comte, Durkheim, Dilthey, Weber y Kuhn (B. Bielk, 1977): dominio público. Denzin: foto de Sarina Chen, CC BY-SA 4.0. Íconos: Font Awesome (CC BY 4.0).
+          Retratos: Wikimedia Commons. Comte, Durkheim, Dilthey, Weber y Kuhn (B. Bielk, 1977): dominio público. Denzin: foto de Sarina Chen, CC BY-SA 4.0.
         </p>
       </Marco>
     ),

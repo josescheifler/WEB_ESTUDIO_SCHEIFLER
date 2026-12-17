@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { anotarse, type Resultado } from "../actions";
+import { guardarIdentidad, leerIdentidad, olvidarIdentidad, type Identidad } from "../identidad";
 
 const ROLES = ["Estudiante", "Jurado", "Docente", "Veedor/a", "Otro"];
 
@@ -16,20 +18,45 @@ function Boton() {
 }
 
 export default function FormRegistro() {
+  const router = useRouter();
   const [r, setR] = useState<Resultado | null>(null);
+  const [yo, setYo] = useState<Identidad | null>(null);
+
+  useEffect(() => {
+    setYo(leerIdentidad()); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage solo existe en el navegador
+  }, []);
+
+  async function enviar(fd: FormData) {
+    const res = await anotarse(fd);
+    setR(res);
+    if (res.ok) {
+      guardarIdentidad(String(fd.get("nombre") ?? "").replace(/\s+/g, " ").trim());
+      setTimeout(() => router.push("/clase-publica/sala"), 1400);
+    }
+  }
 
   if (r?.ok) {
     return (
       <div className="mt-8 animate-pop-in rounded-3xl bg-white p-8 text-center text-[#1C2B24]">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1F4E3D] text-3xl text-white">✓</div>
         <p className="mt-4 font-serif text-2xl">{r.mensaje}</p>
-        <p className="mt-2 text-sm text-[#5B6B63]">Ya podés guardar el celular.</p>
+        <p className="mt-2 text-sm text-[#5B6B63]">Te llevamos a la clase: dejá esta página abierta para participar.</p>
+      </div>
+    );
+  }
+
+  if (yo) {
+    return (
+      <div className="mt-8 rounded-3xl bg-white p-6 text-[#1C2B24]">
+        <p className="text-lg">Ya estás registrado/a como <b>{yo.nombre}</b>.</p>
+        <a href="/clase-publica/sala" className="mt-5 block w-full rounded-full bg-[#D9822B] px-6 py-4 text-center text-lg font-semibold text-white">Entrar a la clase</a>
+        <button onClick={() => { olvidarIdentidad(); setYo(null); }} className="mt-3 w-full text-sm text-[#5B6B63] underline">No soy yo</button>
       </div>
     );
   }
 
   return (
-    <form action={async (fd) => setR(await anotarse(fd))} className="mt-8 rounded-3xl bg-white p-6 text-[#1C2B24]">
+    <form action={enviar} className="mt-8 rounded-3xl bg-white p-6 text-[#1C2B24]">
       <label htmlFor="r-nombre" className="block text-sm font-semibold">Nombre y apellido</label>
       <input
         id="r-nombre"

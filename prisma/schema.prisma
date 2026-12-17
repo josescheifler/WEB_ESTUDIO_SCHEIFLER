@@ -10,8 +10,8 @@ datasource db {
 model Post {
   id          Int      @id @default(autoincrement())
   title       String
-  subtitle    String?  // <--- NUEVO: La bajada o copete
-  author      String?  // <--- NUEVO: El autor (ej: José Scheifler)
+  subtitle    String? // <--- NUEVO: La bajada o copete
+  author      String? // <--- NUEVO: El autor (ej: José Scheifler)
   content     String
   category    String?
   source      String?
@@ -30,4 +30,25 @@ model Asistente {
   createdAt DateTime @default(now())
 
   @@index([clase, createdAt])
+}
+
+// Respuestas que los asistentes mandan desde el celular durante la clase pública.
+model Respuesta {
+  id           Int      @id @default(autoincrement())
+  clase        String   @default("concurso-jtp-2026")
+  actividad    String // "credito" | "ronda" | "grilla" | "ticket"
+  participante String // identificador aleatorio guardado en el celular
+  autor        String
+  valor        String // JSON
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([clase, actividad, participante])
+}
+
+// Qué actividad está abierta en los celulares (la fija la diapositiva actual).
+model EstadoClase {
+  clase     String   @id
+  actividad String?
+  updatedAt DateTime @updatedAt
 }
