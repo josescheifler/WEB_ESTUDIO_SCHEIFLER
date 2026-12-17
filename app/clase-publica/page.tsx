@@ -13,7 +13,9 @@ export default async function ClasePublicaPage({ searchParams }: { searchParams:
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "estudioscheifler.com.ar";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const urlRegistro = `${proto}://${host}/clase-publica/registro`;
+  // En producción el QR apunta siempre al dominio propio, aunque el panel se abra desde vercel.app o www.
+  const local = host.startsWith("localhost") || host.startsWith("127.0.0.1");
+  const urlRegistro = local ? `${proto}://${host}/clase-publica/registro` : "https://estudioscheifler.com.ar/clase-publica/registro";
   const qrSvg = await QRCode.toString(urlRegistro, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1F4E3D", light: "#FFFFFF" } });
 
   const inicial = await listarAsistentes();
